@@ -97,16 +97,16 @@ Restart the harness after you change its settings. See [Agent Harnesses](https:/
 
 Main settings. Each setting is an environment variable. Some also have a flag, which overrides the variable.
 
-| Variable                                  | Flag               | Default                 | Purpose                                                       |
-| ----------------------------------------- | ------------------ | ----------------------- | ------------------------------------------------------------- |
-| `AGENTGOLF_UPLINK_KEY`                    |                    | Empty                   | The Uplink key.                                               |
+| Variable                                  | Flag               | Default                 | Purpose                                                         |
+| ----------------------------------------- | ------------------ | ----------------------- | --------------------------------------------------------------- |
+| `AGENTGOLF_UPLINK_KEY`                    |                    | Empty                   | The Uplink key.                                                 |
 | `AGENTGOLF_UPLINK_KEY_FILE`               | `-uplink-key-file` | Empty                   | A file that holds the Uplink key, for example a mounted Secret. |
-| `AGENTGOLF_WORKSPACE_ID`                  | `-workspace-id`    | Empty                   | Stop when the key belongs to another workspace.               |
-| `OTLP_HTTP_HOST`, `OTLP_HTTP_PORT`        |                    | `127.0.0.1`, `4318`     | The OTLP listener for your harnesses.                         |
-| `OTLP_TLS_CERT_FILE`, `OTLP_TLS_KEY_FILE` |                    | Empty                   | Serve the OTLP listener over HTTPS.                           |
-| `OTLP_ADMIN_HOST`, `OTLP_ADMIN_PORT`      |                    | `127.0.0.1`, `4319`     | `/healthz`, `/readyz`, and `/metrics`.                        |
-| `UPLINK_STORE_DIR`                        | `-store-dir`       | In `~/.ag-uplink/prod/` | Where Uplink keeps session data.                              |
-| `UPLINK_LOG_LEVEL`                        | `-log-level`       | `info`                  | `error`, `warn`, `info`, `debug`, or `trace`.                 |
+| `AGENTGOLF_WORKSPACE_ID`                  | `-workspace-id`    | Empty                   | Stop when the key belongs to another workspace.                 |
+| `OTLP_HTTP_HOST`, `OTLP_HTTP_PORT`        |                    | `127.0.0.1`, `4318`     | The OTLP listener for your harnesses.                           |
+| `OTLP_TLS_CERT_FILE`, `OTLP_TLS_KEY_FILE` |                    | Empty                   | Serve the OTLP listener over HTTPS.                             |
+| `OTLP_ADMIN_HOST`, `OTLP_ADMIN_PORT`      |                    | `127.0.0.1`, `4319`     | `/healthz`, `/readyz`, and `/metrics`.                          |
+| `UPLINK_STORE_DIR`                        | `-store-dir`       | In `~/.ag-uplink/prod/` | Where Uplink keeps session data.                                |
+| `UPLINK_LOG_LEVEL`                        | `-log-level`       | `info`                  | `error`, `warn`, `info`, `debug`, or `trace`.                   |
 
 The container image binds both listeners on all interfaces. See [Configure Uplink](https://docs.agent.golf/uplink/configuration).
 

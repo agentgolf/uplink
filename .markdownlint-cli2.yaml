@@ -1,0 +1,4 @@
+# GTM Bot owns the README copy and writes each paragraph and table row on
+# one line. A rewrap would rewrite that copy, so the line-length rule is off.
+config:
+  MD013: false
