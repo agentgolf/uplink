@@ -1,0 +1,26 @@
+# Installs the pinned gitleaks release and adds it to the PATH. This file is
+# the only pin of the gitleaks version, so a change to it makes the Gitleaks
+# step of repository-checks.yml scan the full history, and starts the
+# workflow gitleaks-history.yml.
+name: Set up gitleaks
+description: Install the pinned gitleaks release after a SHA-256 check.
+
+runs:
+  using: composite
+  steps:
+    - name: Set up gitleaks
+      shell: bash
+      env:
+        GITLEAKS_VERSION: 8.30.1
+        # SHA-256 of gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz. Update it with GITLEAKS_VERSION.
+        GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      # The callers run on pull_request, push, schedule, and workflow_dispatch,
+      # and the PATH entry is a fixed runner directory, so the write is safe.
+      run: | # zizmor: ignore[github-env]
+        archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+        curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+          "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+        echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+        mkdir -p "$RUNNER_TEMP/bin"
+        tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/bin" gitleaks
+        echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
