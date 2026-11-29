@@ -96,15 +96,15 @@ Each user connects their own harness with a personal publishing key (`agk_...`).
 
 For the CLI or dashboard setup below, use the OTLP/HTTP base URL of your uplink instance: a URL that the harness can reach, normally on port 4318, without a `/v1/...` path. Use `http://127.0.0.1:4318/` only when the harness can reach the listener at that address and TLS is off. With an `http` endpoint on a host that is not loopback, the harness sends the key in plain text. Instead, turn on TLS on the uplink instance, and use an `https` endpoint. See [Network](#network). For the VS Code local agent of GitHub Copilot, use its [separate gRPC setup](https://docs.agent.golf/harnesses/copilot#vs-code-local-agent) instead.
 
-Install the `agentgolf` CLI on the machine where the harness runs. See [Install the CLI](https://docs.agent.golf/cli/install). For a new setup, the command below signs you in when needed and creates a personal publishing key. It writes the harness settings for every harness except `omp`.
+Install the `agentgolf` CLI on the machine where the harness runs. See [Install the CLI](https://docs.agent.golf/cli/install). For a new setup, the command below signs you in when needed and creates a personal publishing key. It writes the settings of Claude Code, Codex, and GitHub Copilot, and prints the settings of omp.
 
 For another harness, replace `claude-code` with `codex`, `omp`, or `copilot` (GitHub Copilot). Replace the endpoint with your base URL. For an `http` endpoint on a host that is not loopback, the command needs `--allow-insecure-endpoint`.
 
 ```bash
-AGENTGOLF_API_BASE_URL=https://api.agent.golf agentgolf harness setup claude-code --endpoint 'http://127.0.0.1:4318/'
+agentgolf harness setup claude-code --endpoint 'http://127.0.0.1:4318/'
 ```
 
-For `omp` and `copilot`, the command prints `export` lines. Add them to the profile of the shell that starts the harness.
+For `omp` and `copilot`, the command prints `export` lines. Apply each set of lines only in the shell that starts its own harness, as the [omp](https://docs.agent.golf/harnesses/omp) or [GitHub Copilot](https://docs.agent.golf/harnesses/copilot) page tells you.
 
 Or in the dashboard:
 
