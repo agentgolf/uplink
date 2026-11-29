@@ -1,0 +1,50 @@
+name: Gitleaks history
+
+# The Gitleaks step of repository-checks.yml scans only the new commits of a
+# pull request or push. This workflow scans every commit that HEAD reaches,
+# with the same gitleaks pin and flags, so a new rule or a new gitleaks
+# version also reaches the old commits. It runs each week, on demand, and on
+# a change to the gitleaks rules, the gitleaks pin, or this workflow.
+on:
+  schedule:
+    # Each Monday at 06:17 UTC.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .gitleaks.toml
+      - .github/actions/setup-gitleaks/action.yml
+      - .github/workflows/gitleaks-history.yml
+  push:
+    branches:
+      - main
+    paths:
+      - .gitleaks.toml
+      - .github/actions/setup-gitleaks/action.yml
+      - .github/workflows/gitleaks-history.yml
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # Gitleaks scans every commit that HEAD reaches, so the job needs the full history.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up gitleaks
+        uses: ./.github/actions/setup-gitleaks
+
+      # Gitleaks reads .gitleaks.toml when the file exists, and its default rules when it does not.
+      - name: Gitleaks
+        run: gitleaks git --no-banner --redact --verbose --log-opts=HEAD .

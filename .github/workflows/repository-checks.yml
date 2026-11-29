@@ -26,20 +26,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Install Gitleaks and actionlint
+      - name: Set up gitleaks
+        uses: ./.github/actions/setup-gitleaks
+
+      - name: Install actionlint
         env:
-          GITLEAKS_VERSION: 8.30.1
-          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
           ACTIONLINT_VERSION: 1.7.12
           ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
         run: |
           bin="$RUNNER_TEMP/bin"
           mkdir -p "$bin"
-
-          curl -fsSLo "$RUNNER_TEMP/gitleaks.tar.gz" \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check --strict
-          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$bin" gitleaks
 
           curl -fsSLo "$RUNNER_TEMP/actionlint.tar.gz" \
             "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
@@ -48,17 +44,25 @@ jobs:
 
           echo "$bin" >> "$GITHUB_PATH"
 
-      # A pull request scans base..head. A push scans before..after. A push
-      # that creates the branch has no before commit, and a force push can
-      # drop it from the clone, so those scans read the full history.
+      # A pull request scans base..head. A push scans before..after. Earlier
+      # runs scanned the older commits, and the workflow gitleaks-history.yml
+      # scans the full history each week. The scan reads the full history
+      # when the base commit is not in the clone (a push that creates the
+      # branch, or a force push), or when the range changes .gitleaks.toml or
+      # the gitleaks pin in .github/actions/setup-gitleaks/action.yml.
       - name: Gitleaks
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
+          pin_files=(.gitleaks.toml .github/actions/setup-gitleaks/action.yml)
           log_opts="$BASE_SHA..$HEAD_SHA"
           if [[ "$BASE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             echo "Commit $BASE_SHA is not in the clone, so the scan reads the full history."
+            log_opts="$HEAD_SHA"
+          # The three-dot diff starts at the merge base, so base branch commits after the fork do not count.
+          elif [[ -n "$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- "${pin_files[@]}")" ]]; then
+            echo "$BASE_SHA..$HEAD_SHA changes the gitleaks rules or pin, so the scan reads the full history."
             log_opts="$HEAD_SHA"
           fi
 
