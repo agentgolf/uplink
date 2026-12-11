@@ -46,5 +46,7 @@ jobs:
         uses: ./.github/actions/setup-gitleaks
 
       # Gitleaks reads .gitleaks.toml when the file exists, and its default rules when it does not.
+      # The option --diff-merges=first-parent makes the scan also read each merge commit, as a diff
+      # against its first parent.
       - name: Gitleaks
-        run: gitleaks git --no-banner --redact --verbose --log-opts=HEAD .
+        run: gitleaks git --no-banner --redact --verbose --log-opts="--diff-merges=first-parent HEAD" .

@@ -49,7 +49,9 @@ jobs:
       # scans the full history each week. The scan reads the full history
       # when the base commit is not in the clone (a push that creates the
       # branch, or a force push), or when the range changes .gitleaks.toml or
-      # the gitleaks pin in .github/actions/setup-gitleaks/action.yml.
+      # the gitleaks pin in .github/actions/setup-gitleaks/action.yml. The
+      # option --diff-merges=first-parent makes the scan also read each merge
+      # commit, as a diff against its first parent.
       - name: Gitleaks
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -66,8 +68,8 @@ jobs:
             log_opts="$HEAD_SHA"
           fi
 
-          echo "Gitleaks: --log-opts=$log_opts"
-          gitleaks git --no-banner --redact --verbose --log-opts="$log_opts" .
+          echo "Gitleaks: --log-opts=--diff-merges=first-parent $log_opts"
+          gitleaks git --no-banner --redact --verbose --log-opts="--diff-merges=first-parent $log_opts" .
 
       - name: Markdown lint
         uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
